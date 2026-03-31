@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#0E0D0B"/>
+  <rect width="512" height="512" rx="100" fill="#1A1610"/>
+  <rect x="96" y="192" width="320" height="128" rx="20" fill="#C9963A"/>
+  <rect x="116" y="212" width="280" height="88" rx="14" fill="#E8B85A"/>
+  <text x="256" y="260" font-family="Georgia,serif" font-size="48" font-weight="700" fill="#0E0D0B" text-anchor="middle" dominant-baseline="central">XAU</text>
+  <rect x="160" y="148" width="192" height="12" rx="6" fill="#C9963A" opacity="0.6"/>
+  <rect x="160" y="352" width="192" height="12" rx="6" fill="#C9963A" opacity="0.6"/>
+</svg>

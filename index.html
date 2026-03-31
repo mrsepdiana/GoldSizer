@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GoldSizer">
+<meta name="theme-color" content="#0E0D0B">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>GoldSizer v3</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C9963A;--gold-l:#E8B85A;--gold-dim:rgba(201,150,58,0.12);--gold-bdr:rgba(201,150,58,0.28);
+  --bg:#0E0D0B;--bg2:#141210;--bg3:#1C1914;--bg4:#242018;--bg5:#2C271E;
+  --text:#F0EBE0;--text2:#9E9580;--text3:#5A5448;
+  --green:#4CAF7D;--green-dim:rgba(76,175,125,0.13);--green-bdr:rgba(76,175,125,0.28);
+  --red:#E05050;--red-dim:rgba(224,80,80,0.10);--red-bdr:rgba(224,80,80,0.28);
+  --amber:#E8A030;--amber-dim:rgba(232,160,48,0.12);--amber-bdr:rgba(232,160,48,0.28);
+  --blue:#4A9EE8;--blue-dim:rgba(74,158,232,0.12);--blue-bdr:rgba(74,158,232,0.28);
+  --border:rgba(255,255,255,0.07);--r:16px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto}
+.sb{height:calc(var(--safe-top) + 8px);background:var(--bg2);flex-shrink:0}
+header{background:var(--bg2);border-bottom:0.5px solid var(--border);padding:10px 16px 10px;flex-shrink:0}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.app-title{font-size:19px;font-weight:600;letter-spacing:-0.02em;flex-shrink:0}
+.app-title span{color:var(--gold-l)}
+.broker-pill{display:flex;align-items:center;gap:6px;background:var(--bg3);border:0.5px solid var(--border);border-radius:20px;padding:5px 10px 5px 8px;cursor:pointer;min-width:0;flex:1;justify-content:flex-end;max-width:190px;transition:border-color .2s}
+.broker-pill:active{border-color:var(--gold-bdr)}
+.broker-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.broker-name{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold-l);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.broker-caret{font-size:10px;color:var(--text3);flex-shrink:0}
+.pair-row{display:flex;align-items:center;gap:8px}
+.pair-label{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;flex-shrink:0}
+.pair-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:1px}
+.pair-chip{font-family:'DM Mono',monospace;font-size:10px;padding:3px 9px;border-radius:12px;border:0.5px solid var(--border);color:var(--text3);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.pair-chip.active{background:var(--gold-dim);border-color:var(--gold-bdr);color:var(--gold-l)}
+.tabs{display:flex;background:var(--bg2);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:9px 0;text-align:center;font-size:10px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;-webkit-user-select:none}
+.tab.active{color:var(--gold-l);border-bottom-color:var(--gold)}
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(var(--safe-bot) + 20px)}
+.page{display:none}.page.active{display:block}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.cl{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;font-family:'DM Mono',monospace;margin-bottom:12px}
+.mode-toggle{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px}
+.mode-btn{flex:1;padding:7px 4px;text-align:center;font-size:10px;font-weight:500;color:var(--text3);border-radius:8px;cursor:pointer;transition:all .2s;line-height:1.4;-webkit-user-select:none}
+.mode-btn.active{background:var(--bg5);color:var(--gold-l);border:0.5px solid var(--gold-bdr)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.r1{margin-bottom:8px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;color:var(--text2);font-family:'DM Mono',monospace;display:flex;align-items:center;gap:4px}
+.badge{font-size:9px;padding:1px 5px;border-radius:6px;font-family:'DM Mono',monospace}
+.badge.auto{background:var(--gold-dim);color:var(--gold-l);border:0.5px solid var(--gold-bdr)}
+.badge.inp{background:var(--green-dim);color:var(--green);border:0.5px solid var(--green-bdr)}
+.iw{position:relative}
+.iw input,.iw select{width:100%;background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Mono',monospace;font-size:15px;padding:10px 40px 10px 12px;outline:none;-webkit-appearance:none;transition:border-color .2s,background .2s}
+.iw input:focus,.iw select:focus{border-color:var(--gold-bdr)}
+.iw input::placeholder{color:var(--text3)}
+.iw input[readonly]{background:var(--bg4);color:var(--gold-l);border-color:var(--gold-bdr)}
+.iu{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;pointer-events:none}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bg5);outline:none;padding:0;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);border:2px solid var(--bg);cursor:pointer}
+.sl-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:4px}
+.divider{height:0.5px;background:var(--border);margin:12px 0}
+.val-card{border-radius:var(--r);padding:12px 14px;margin-bottom:10px;border:0.5px solid;transition:all .3s}
+.val-card.ok{background:var(--green-dim);border-color:var(--green-bdr)}
+.val-card.warn{background:var(--amber-dim);border-color:var(--amber-bdr)}
+.val-card.error{background:var(--red-dim);border-color:var(--red-bdr)}
+.vh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.vi{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ok .vi{background:var(--green-bdr);color:var(--green)}.warn .vi{background:var(--amber-bdr);color:var(--amber)}.error .vi{background:var(--red-bdr);color:var(--red)}
+.vt{font-size:13px;font-weight:500}
+.ok .vt{color:var(--green)}.warn .vt{color:var(--amber)}.error .vt{color:var(--red)}
+.vc{display:flex;flex-direction:column;gap:5px}
+.vr{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.5}
+.vd{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;margin-top:1px}
+.d-ok{background:var(--green-dim);color:var(--green);border:0.5px solid var(--green-bdr)}
+.d-warn{background:var(--amber-dim);color:var(--amber);border:0.5px solid var(--amber-bdr)}
+.d-err{background:var(--red-dim);color:var(--red);border:0.5px solid var(--red-bdr)}
+.vm{color:var(--text2)}.vm b{font-weight:500;color:var(--text)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.rb{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:11px 10px;text-align:center}
+.rb.gold{background:var(--gold-dim);border-color:var(--gold-bdr)}
+.rb.green{background:var(--green-dim);border-color:var(--green-bdr)}
+.rv{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--text);line-height:1;margin-bottom:3px}
+.rb.gold .rv{color:var(--gold-l)}.rb.green .rv{color:var(--green)}
+.rl{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.safety{margin-top:10px}
+.sft{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:5px}
+.sfb{height:4px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.sff{height:100%;border-radius:3px;transition:width .4s,background .4s}
+.tpl{display:flex;flex-direction:column;gap:6px}
+.tpr{display:flex;align-items:center;background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:9px 12px;gap:8px}
+.tprr{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;min-width:26px}
+.tpbb{flex:1;height:4px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.tpbf{height:100%;border-radius:2px;transition:width .4s}
+.tpp{font-family:'DM Mono',monospace;font-size:12px;min-width:62px;text-align:right}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb2{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.sb2.danger{background:var(--red-dim);border-color:var(--red-bdr)}
+.sbn{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);margin-bottom:3px}
+.sbe{font-family:'DM Mono',monospace;font-size:17px;font-weight:500;color:var(--text);margin-bottom:2px}
+.sb2.danger .sbe{color:var(--red)}
+.sbp{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.pis{background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap}
+.pi{display:flex;flex-direction:column;gap:2px}
+.pil{font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+.piv{font-size:12px;font-weight:500;font-family:'DM Mono',monospace;color:var(--gold-l)}
+.bl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bi{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .2s}
+.bi.sel{border-color:var(--gold-bdr);background:var(--gold-dim)}
+.bid{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.bi.sel .bid{background:var(--green)}
+.bii{flex:1;min-width:0}
+.bin{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bis{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px}
+.ba{display:flex;gap:6px}
+.ib{width:30px;height:30px;border-radius:8px;background:var(--bg4);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;transition:border-color .2s}
+.ib:active{border-color:var(--gold-bdr)}
+.ib.del:active{border-color:var(--red-bdr)}
+.ar{display:flex;gap:8px;margin-bottom:10px}
+.btn{flex:1;padding:10px;border-radius:10px;border:0.5px solid;font-size:12px;font-weight:500;font-family:'Sora',sans-serif;cursor:pointer;text-align:center;-webkit-user-select:none}
+.btn-gold{background:var(--gold-dim);border-color:var(--gold-bdr);color:var(--gold-l)}
+.btn-blue{background:var(--blue-dim);border-color:var(--blue-bdr);color:var(--blue)}
+.btn-red{background:var(--red-dim);border-color:var(--red-bdr);color:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex}
+.drawer{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;padding-bottom:calc(var(--safe-bot)+16px)}
+.dh{width:36px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 14px}
+.dt{font-size:15px;font-weight:600;padding:0 16px 12px;border-bottom:0.5px solid var(--border);margin-bottom:14px}
+.db{padding:0 16px}
+.dac{display:flex;gap:8px;padding:14px 16px 0;border-top:0.5px solid var(--border);margin-top:14px}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.ir:last-child{border-bottom:none}
+.ik{color:var(--text2);font-size:11px}
+.iv{font-family:'DM Mono',monospace;font-size:12px;color:var(--text)}
+.iv.gold{color:var(--gold-l)}.iv.green{color:var(--green)}
+.fb{background:var(--bg3);border:0.5px solid var(--border);border-radius:12px;padding:12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);line-height:2}
+.fb .hl{color:var(--gold-l)}
+.tip{background:var(--gold-dim);border:0.5px solid var(--gold-bdr);border-radius:12px;padding:11px;font-size:11px;color:var(--text2);line-height:1.6;margin-top:8px}
+.tip strong{color:var(--gold-l);font-weight:500}
+#ib{display:none;background:var(--gold-dim);border:0.5px solid var(--gold-bdr);border-radius:12px;padding:11px 13px;margin-bottom:10px;font-size:11px;color:var(--text2);line-height:1.6}
+#ib strong{color:var(--gold-l);font-weight:500;display:block;margin-bottom:2px}
+.bc{float:right;color:var(--text3);font-size:17px;cursor:pointer;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sb"></div>
+  <header>
+    <div class="hdr-top">
+      <div class="app-title">Gold<span>Sizer</span></div>
+      <div class="broker-pill" onclick="switchTab('broker')">
+        <div class="broker-dot"></div>
+        <div class="broker-name" id="hbn">ESAFx</div>
+        <div class="broker-caret">&#9660;</div>
+      </div>
+    </div>
+    <div class="pair-row">
+      <span class="pair-label">Pair:</span>
+      <div class="pair-chips" id="pchips"></div>
+    </div>
+  </header>
+  <div class="tabs">
+    <div class="tab active" data-tab="calc" onclick="switchTab('calc')">Kalkulator</div>
+    <div class="tab" data-tab="tp" onclick="switchTab('tp')">TP</div>
+    <div class="tab" data-tab="streak" onclick="switchTab('streak')">Sim.SL</div>
+    <div class="tab" data-tab="broker" onclick="switchTab('broker')">Broker</div>
+    <div class="tab" data-tab="info" onclick="switchTab('info')">Info</div>
+  </div>
+  <div class="content">
+
+    <!-- KALKULATOR -->
+    <div class="page active" id="page-calc">
+      <div id="ib"><span class="bc" onclick="this.parentElement.style.display='none'">x</span><strong>Install di iPhone</strong>Safari &rarr; Share &rarr; "Add to Home Screen" &rarr; siap offline!</div>
+      <div class="pis" id="pis"></div>
+      <div class="card">
+        <div class="cl">Mode SL</div>
+        <div class="mode-toggle">
+          <div class="mode-btn active" id="mode-pts" onclick="setMode('pts')">Dari Point<br><span style="font-size:9px;opacity:.6">entry+pts&#8594;SL</span></div>
+          <div class="mode-btn" id="mode-usd" onclick="setMode('usd')">Dari Risk $<br><span style="font-size:9px;opacity:.6">$&#8594;pts+SL</span></div>
+          <div class="mode-btn" id="mode-manual" onclick="setMode('manual')">Manual<br><span style="font-size:9px;opacity:.6">input bebas</span></div>
+        </div>
+        <div class="r2">
+          <div class="field"><label>Modal <span class="badge inp">input</span></label><div class="iw"><input type="number" id="modal" value="800" min="1" step="10" inputmode="decimal"><span class="iu">USD</span></div></div>
+          <div class="field"><label>Risk % <span class="badge inp">input</span></label><div class="iw"><input type="number" id="riskPct" value="2" min="0.1" max="10" step="0.1" inputmode="decimal"><span class="iu">%</span></div></div>
+        </div>
+        <input type="range" id="riskSlider" min="0.5" max="5" step="0.5" value="2">
+        <div class="sl-labels"><span>0.5%</span><span>2% standar</span><span>5%</span></div>
+        <div class="divider"></div>
+        <div class="r2">
+          <div class="field"><label>Entry <span class="badge inp">input</span></label><div class="iw"><input type="number" id="entry" value="3000" step="0.00001" inputmode="decimal"><span class="iu" id="eu">XAU</span></div></div>
+          <div class="field"><label>Arah</label><div class="iw"><select id="arah"><option value="long">&#128200; Long</option><option value="short">&#128201; Short</option></select></div></div>
+        </div>
+        <div id="block-pts">
+          <div class="r2">
+            <div class="field"><label>SL point <span class="badge inp">input</span></label><div class="iw"><input type="number" id="sl-pts" value="160" min="1" step="1" inputmode="decimal"><span class="iu">pts</span></div></div>
+            <div class="field"><label>Harga SL <span class="badge auto">auto</span></label><div class="iw"><input type="number" id="sl-price-pts" readonly placeholder="--"><span class="iu" id="spu1">XAU</span></div></div>
+          </div>
+        </div>
+        <div id="block-usd" style="display:none">
+          <div class="r1"><div class="field"><label>Target risk $ <span class="badge inp">input</span></label><div class="iw"><input type="number" id="sl-usd-val" value="16" min="0.5" step="0.5" inputmode="decimal"><span class="iu">USD</span></div></div></div>
+          <div class="r2">
+            <div class="field"><label>SL point <span class="badge auto">auto</span></label><div class="iw"><input type="number" id="sl-pts-usd" readonly placeholder="--"><span class="iu">pts</span></div></div>
+            <div class="field"><label>Harga SL <span class="badge auto">auto</span></label><div class="iw"><input type="number" id="sl-price-usd" readonly placeholder="--"><span class="iu" id="spu2">XAU</span></div></div>
+          </div>
+        </div>
+        <div id="block-manual" style="display:none">
+          <div class="r1"><div class="field"><label>Harga SL <span class="badge inp">input</span></label><div class="iw"><input type="number" id="sl-manual-val" value="2984" step="0.00001" inputmode="decimal"><span class="iu" id="spu3">XAU</span></div></div></div>
+        </div>
+      </div>
+      <div class="val-card ok" id="vc">
+        <div class="vh"><div class="vi" id="vi">&#10003;</div><div class="vt" id="vt">Setup valid</div></div>
+        <div class="vc" id="vch"></div>
+      </div>
+      <div class="card">
+        <div class="cl">Hasil</div>
+        <div class="rg">
+          <div class="rb gold"><div class="rv" id="r-risk">$16.00</div><div class="rl">risk / trade</div></div>
+          <div class="rb gold"><div class="rv" id="r-lot">0.16</div><div class="rl">lot size</div></div>
+          <div class="rb"><div class="rv" id="r-slpts">160</div><div class="rl">SL (pts)</div></div>
+          <div class="rb"><div class="rv" id="r-slprice">2984.0</div><div class="rl">harga SL</div></div>
+        </div>
+        <div class="safety">
+          <div class="sft"><span>Risk level</span><span id="stxt">Standar (2%)</span></div>
+          <div class="sfb"><div class="sff" id="sff" style="width:40%;background:var(--green)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TP -->
+    <div class="page" id="page-tp">
+      <div class="card"><div class="cl">Proyeksi profit per RR</div><div class="tpl" id="tpl"></div></div>
+      <div class="card"><div class="cl">Parameter aktif</div>
+        <div class="rg3">
+          <div class="rb gold"><div class="rv" id="tp-risk">$16</div><div class="rl">risk</div></div>
+          <div class="rb gold"><div class="rv" id="tp-lot">0.16</div><div class="rl">lot</div></div>
+          <div class="rb"><div class="rv" id="tp-comm">$1</div><div class="rl">komisi</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIM SL -->
+    <div class="page" id="page-streak">
+      <div class="card"><div class="cl">Sisa modal — SL beruntun</div><div class="sg" id="sgrid"></div></div>
+      <div class="card"><div class="cl">Parameter aktif</div>
+        <div class="rg">
+          <div class="rb gold"><div class="rv" id="st-modal">$800</div><div class="rl">modal</div></div>
+          <div class="rb"><div class="rv" id="st-risk">2%</div><div class="rl">risk / trade</div></div>
+        </div>
+        <div class="tip" style="margin-top:8px"><strong>Risk 2% = tidak pernah bangkrut</strong> Bahkan 10 SL beruntun hanya habiskan ~18% modal.</div>
+      </div>
+    </div>
+
+    <!-- BROKER -->
+    <div class="page" id="page-broker">
+      <div class="card">
+        <div class="cl">Profil broker</div>
+        <div class="bl" id="broker-list"></div>
+        <div class="ar"><div class="btn btn-gold" onclick="openBrokerForm()">+ Tambah broker</div></div>
+        <div class="ar">
+          <div class="btn btn-blue" onclick="exportData()">&#8679; Export JSON</div>
+          <div class="btn btn-blue" onclick="G('imp').click()">&#8681; Import JSON</div>
+        </div>
+        <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      <div class="card">
+        <div class="cl">Daftar pair</div>
+        <div class="bl" id="pair-list"></div>
+        <div class="ar"><div class="btn btn-gold" onclick="openPairForm()">+ Tambah pair</div></div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="page" id="page-info">
+      <div class="card"><div class="cl">Broker aktif</div><div id="ibd"></div></div>
+      <div class="card"><div class="cl">Pair aktif</div><div id="ipd"></div></div>
+      <div class="card"><div class="cl">Formula</div>
+        <div class="fb">
+          <div><span class="hl">Risk $</span> = Modal x (Risk% / 100)</div>
+          <div><span class="hl">Pip val/lot</span> = ContractSize x PipSize</div>
+          <div><span class="hl">Lot</span> = (Risk$ + Komisi) / (SL_pts x pip_val/lot)</div>
+          <div><span class="hl">SL price (L)</span> = Entry - (SL_pts x PipSize)</div>
+          <div><span class="hl">SL price (S)</span> = Entry + (SL_pts x PipSize)</div>
+          <div><span class="hl">Profit</span> = (Lot x pip_val/lot x TP_pts) - Komisi</div>
+        </div>
+      </div>
+      <div class="card"><div class="cl">Install iPhone</div>
+        <div class="fb" style="line-height:2.2">
+          1. Buka di <span class="hl">Safari</span><br>
+          2. Tap <span class="hl">Share</span> &rarr; "Add to Home Screen"<br>
+          3. Tap <span class="hl">Add</span> &rarr; icon di home<br>
+          4. Pakai <span class="hl">offline</span> &#10003;
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BROKER DRAWER -->
+<div class="overlay" id="bo" onclick="closeDrawer('bo')">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="dh"></div>
+    <div class="dt" id="bft">Tambah Broker</div>
+    <div class="db">
+      <div class="r1"><div class="field"><label>Nama broker</label><div class="iw"><input type="text" id="bf-name" placeholder="contoh: ICMarkets"></div></div></div>
+      <div class="r2">
+        <div class="field"><label>Komisi / lot (USD)</label><div class="iw"><input type="number" id="bf-comm" value="7" step="0.1" inputmode="decimal"><span class="iu">$</span></div></div>
+        <div class="field"><label>Tipe komisi</label><div class="iw"><select id="bf-ctype"><option value="per_lot">Per lot RT</option><option value="per_trade">Per trade RT</option></select></div></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Spread rata (pts)</label><div class="iw"><input type="number" id="bf-spread" value="15" step="1" inputmode="decimal"><span class="iu">pts</span></div></div>
+        <div class="field"><label>Leverage</label><div class="iw"><input type="number" id="bf-lev" value="100" step="1" inputmode="decimal"><span class="iu">:1</span></div></div>
+      </div>
+      <div class="tip"><strong>Per lot RT</strong> = komisi masuk+keluar per 1 lot penuh.<br>Contoh: ICMarkets $7/lot. ESAFx: $1 per_trade.</div>
+    </div>
+    <div class="dac">
+      <div class="btn btn-red" style="flex:0.5" onclick="closeDrawer('bo')">Batal</div>
+      <div class="btn btn-gold" onclick="saveBroker()">Simpan</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAIR DRAWER -->
+<div class="overlay" id="po" onclick="closeDrawer('po')">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="dh"></div>
+    <div class="dt" id="pft">Tambah Pair</div>
+    <div class="db">
+      <div class="r2">
+        <div class="field"><label>Nama pair</label><div class="iw"><input type="text" id="pf-name" placeholder="XAUUSD"></div></div>
+        <div class="field"><label>Satuan harga</label><div class="iw"><input type="text" id="pf-unit" placeholder="XAU"></div></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>Contract size</label><div class="iw"><input type="number" id="pf-cs" value="100" step="1" inputmode="decimal"></div></div>
+        <div class="field"><label>Pip size</label><div class="iw"><input type="number" id="pf-pip" value="0.01" step="0.00001" inputmode="decimal"></div></div>
+      </div>
+      <div class="r2">
+        <div class="field"><label>SL min ideal (pts)</label><div class="iw"><input type="number" id="pf-slmin" value="150" step="10" inputmode="decimal"></div></div>
+        <div class="field"><label>SL max ideal (pts)</label><div class="iw"><input type="number" id="pf-slmax" value="300" step="10" inputmode="decimal"></div></div>
+      </div>
+      <div class="tip"><strong>Contoh:</strong><br>XAUUSD: cs=100, pip=0.01<br>EURUSD: cs=100000, pip=0.0001<br>USDJPY: cs=100000, pip=0.01</div>
+    </div>
+    <div class="dac">
+      <div class="btn btn-red" style="flex:0.5" onclick="closeDrawer('po')">Batal</div>
+      <div class="btn btn-gold" onclick="savePair()">Simpan</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const G=id=>document.getElementById(id);
+const SK='goldsizer_v3';
+const DB_DEF={
+  brokers:[
+    {id:'esafx',name:'ESAFx',commVal:1,commType:'per_trade',spread:15,leverage:100},
+    {id:'icm',name:'ICMarkets',commVal:7,commType:'per_lot',spread:3,leverage:500},
+    {id:'xm',name:'XM',commVal:0,commType:'per_trade',spread:20,leverage:1000},
+  ],
+  pairs:[
+    {id:'xauusd',name:'XAUUSD',unit:'XAU',cs:100,pip:0.01,slMin:150,slMax:300},
+    {id:'eurusd',name:'EURUSD',unit:'EUR',cs:100000,pip:0.0001,slMin:150,slMax:300},
+    {id:'gbpusd',name:'GBPUSD',unit:'GBP',cs:100000,pip:0.0001,slMin:150,slMax:300},
+    {id:'usdjpy',name:'USDJPY',unit:'USD',cs:100000,pip:0.01,slMin:150,slMax:300},
+    {id:'btcusd',name:'BTCUSD',unit:'BTC',cs:1,pip:0.01,slMin:200,slMax:500},
+  ],
+  activeBrokerId:'esafx',activePairId:'xauusd'
+};
+let DB={};
+let mode='pts',editBId=null,editPId=null;
+let S={modal:800,riskPct:2,entry:3000,arah:'long',slPts:160,slPrice:0,riskUsd:16,lot:0.01,comm:1};
+
+function loadDB(){try{const r=localStorage.getItem(SK);DB=r?JSON.parse(r):JSON.parse(JSON.stringify(DB_DEF));if(!DB.brokers||!DB.pairs){DB=JSON.parse(JSON.stringify(DB_DEF));}}catch(e){DB=JSON.parse(JSON.stringify(DB_DEF));}saveDB();}
+function saveDB(){try{localStorage.setItem(SK,JSON.stringify(DB));}catch(e){}}
+function ab(){return DB.brokers.find(b=>b.id===DB.activeBrokerId)||DB.brokers[0];}
+function ap(){return DB.pairs.find(p=>p.id===DB.activePairId)||DB.pairs[0];}
+function pvl(pair){return pair.cs*pair.pip;}
+function comm(broker,lot){return broker.commType==='per_lot'?broker.commVal*lot:broker.commVal;}
+function pdec(pair){return pair.pip>=0.01?2:pair.pip>=0.001?3:5;}
+
+function calcAll(){
+  const br=ab(),pr=ap(),pv=pvl(pr);
+  S.modal=parseFloat(G('modal').value)||0;
+  S.riskPct=parseFloat(G('riskPct').value)||2;
+  S.entry=parseFloat(G('entry').value)||0;
+  S.arah=G('arah').value;
+  S.riskUsd=S.modal*S.riskPct/100;
+  G('riskSlider').value=Math.min(5,Math.max(0.5,S.riskPct));
+
+  if(mode==='pts'){
+    S.slPts=parseFloat(G('sl-pts').value)||0;
+    S.slPrice=S.arah==='long'?S.entry-S.slPts*pr.pip:S.entry+S.slPts*pr.pip;
+    G('sl-price-pts').value=S.slPts>0?S.slPrice.toFixed(pdec(pr)):'';
+  }else if(mode==='usd'){
+    const tr=parseFloat(G('sl-usd-val').value)||0;
+    let lot=0.01;
+    for(let i=0;i<10;i++){const c=comm(br,lot);const denom=Math.max(0.001,S.slPts||1)*pv;const nl=Math.max(0.01,Math.round((S.riskUsd+c)/denom*100)/100);if(Math.abs(nl-lot)<0.001)break;lot=nl;}
+    const c=comm(br,lot);
+    S.slPts=pv>0?Math.max(1,Math.round((tr+c)/(lot*pv))):1;
+    S.slPrice=S.arah==='long'?S.entry-S.slPts*pr.pip:S.entry+S.slPts*pr.pip;
+    G('sl-pts-usd').value=S.slPts.toFixed(0);
+    G('sl-price-usd').value=S.slPrice.toFixed(pdec(pr));
+  }else{
+    S.slPrice=parseFloat(G('sl-manual-val').value)||0;
+    S.slPts=pr.pip>0?Math.round(Math.abs(S.entry-S.slPrice)/pr.pip):0;
+  }
+
+  let lot=0.01;
+  for(let i=0;i<10;i++){const c=comm(br,lot);const d=S.slPts*pv;if(d<=0)break;const nl=Math.max(0.01,Math.round((S.riskUsd+c)/d*100)/100);if(Math.abs(nl-lot)<0.001)break;lot=nl;}
+  S.lot=lot;S.comm=comm(br,S.lot);
+
+  G('r-risk').textContent='$'+S.riskUsd.toFixed(2);
+  G('r-lot').textContent=S.lot.toFixed(2);
+  G('r-slpts').textContent=S.slPts>0?S.slPts.toFixed(0):'--';
+  G('r-slprice').textContent=S.slPrice>0?S.slPrice.toFixed(pdec(pr)):'--';
+
+  const sp=Math.min(100,S.riskPct/5*100);
+  G('sff').style.width=sp+'%';
+  let sc='var(--green)',sl='Standar';
+  if(S.riskPct<=1){sc='var(--green)';sl='Konservatif';}else if(S.riskPct<=2){sc='var(--green)';sl='Standar';}else if(S.riskPct<=3){sc='var(--amber)';sl='Moderate';}else{sc='var(--red)';sl='Agresif';}
+  G('sff').style.background=sc;G('stxt').textContent=sl+' ('+S.riskPct+'%)';
+
+  ['eu','spu1','spu2','spu3'].forEach(id=>{const el=G(id);if(el)el.textContent=pr.unit;});
+  updatePIS(pr,br);validate(br,pr);renderTP(pr,br);renderStreak();updateInfo(br,pr);
+}
+
+function updatePIS(pr,br){
+  const pv=pvl(pr),c=comm(br,S.lot||0.01).toFixed(2);
+  G('pis').innerHTML=`<div class="pi"><div class="pil">Pair</div><div class="piv">${pr.name}</div></div><div class="pi"><div class="pil">Contract</div><div class="piv">${pr.cs.toLocaleString()}</div></div><div class="pi"><div class="pil">Pip</div><div class="piv">${pr.pip}</div></div><div class="pi"><div class="pil">$/pip/lot</div><div class="piv">$${pv.toFixed(2)}</div></div><div class="pi"><div class="pil">Komisi</div><div class="piv">$${c}</div></div><div class="pi"><div class="pil">Leverage</div><div class="piv">1:${br.leverage}</div></div>`;
+}
+
+function validate(br,pr){
+  const checks=[];let status='ok';
+  if(S.riskPct>3){checks.push({s:'err',m:`Risk <b>${S.riskPct}%</b> terlalu besar. Maks aman <b>2-3%</b>.`});status='error';}
+  else if(S.riskPct>2){checks.push({s:'warn',m:`Risk <b>${S.riskPct}%</b> di atas standar 2%.`});if(status==='ok')status='warn';}
+  else{checks.push({s:'ok',m:`Risk <b>${S.riskPct}%</b> = <b>$${S.riskUsd.toFixed(2)}</b> dari modal $${S.modal} &#10003;`});}
+  if(S.slPrice>0&&S.entry>0){
+    if(S.arah==='long'&&S.slPrice>=S.entry){checks.push({s:'err',m:`SL harus <b>di bawah</b> entry untuk Long.`});status='error';}
+    else if(S.arah==='short'&&S.slPrice<=S.entry){checks.push({s:'err',m:`SL harus <b>di atas</b> entry untuk Short.`});status='error';}
+    else{checks.push({s:'ok',m:`Arah SL benar untuk ${S.arah==='long'?'Long':'Short'} &#10003;`});}
+  }
+  if(S.slPts>0){
+    const mn=pr.slMin||150,mx=pr.slMax||300;
+    if(S.slPts<10){checks.push({s:'err',m:`SL <b>${S.slPts} pts</b> terlalu dekat, rentan noise.`});status='error';}
+    else if(S.slPts<mn){checks.push({s:'warn',m:`SL <b>${S.slPts} pts</b> kecil. Ideal ${pr.name}: <b>${mn}-${mx} pts</b>.`});if(status==='ok')status='warn';}
+    else if(S.slPts<=mx){checks.push({s:'ok',m:`SL <b>${S.slPts} pts</b> dalam range ideal ${pr.name} &#10003;`});}
+    else{checks.push({s:'warn',m:`SL <b>${S.slPts} pts</b> lebar — pastikan swing trade.`});if(status==='ok')status='warn';}
+  }
+  const tp2=(S.riskUsd*2)-S.comm;
+  if(tp2<=0){checks.push({s:'err',m:`Profit RR 1:2 negatif setelah komisi $${S.comm.toFixed(2)}.`});status='error';}
+  else{checks.push({s:'ok',m:`Profit RR 1:2 = <b>+$${tp2.toFixed(2)}</b> net komisi $${S.comm.toFixed(2)} &#10003;`});}
+  const card=G('vc'),icon=G('vi'),title=G('vt'),body=G('vch');
+  card.className='val-card '+status;
+  const mp={ok:{i:'&#10003;',t:'Setup valid — siap entry'},warn:{i:'!',t:'Ada perhatian — cek dulu'},error:{i:'&#10005;',t:'Setup tidak valid'}};
+  icon.innerHTML=mp[status].i;title.textContent=mp[status].t;
+  body.innerHTML=checks.map(c=>`<div class="vr"><div class="vd d-${c.s}">${c.s==='ok'?'&#10003;':c.s==='warn'?'!':'&#10005;'}</div><div class="vm">${c.m}</div></div>`).join('');
+}
+
+function renderTP(pr,br){
+  const rrs=[1,1.5,2,2.5,3,4,5,9.2],max=S.riskUsd*9.2;
+  G('tpl').innerHTML=rrs.map(rr=>{const p=(S.riskUsd*rr)-S.comm;const b=Math.max(0,Math.min(100,p/max*100));const c=p>=0?'var(--green)':'var(--red)';return`<div class="tpr"><span class="tprr">1:${rr}</span><div class="tpbb"><div class="tpbf" style="width:${b}%;background:${c}"></div></div><span class="tpp" style="color:${c}">${p>=0?'+':''}$${p.toFixed(2)}</span></div>`;}).join('');
+  G('tp-risk').textContent='$'+S.riskUsd.toFixed(2);G('tp-lot').textContent=S.lot.toFixed(2);G('tp-comm').textContent='$'+S.comm.toFixed(2);
+}
+
+function renderStreak(){
+  G('st-modal').textContent='$'+S.modal.toFixed(0);G('st-risk').textContent=S.riskPct+'%';
+  G('sgrid').innerHTML=[3,5,7,10].map(n=>{const r=S.modal*Math.pow(1-S.riskPct/100,n);const l=((S.modal-r)/S.modal*100).toFixed(1);const ok=r>S.modal*0.7;return`<div class="sb2 ${ok?'':'danger'}"><div class="sbn">${n}x SL</div><div class="sbe">$${r.toFixed(0)}</div><div class="sbp">-${l}%</div></div>`;}).join('');
+}
+
+function updateInfo(br,pr){
+  G('ibd').innerHTML=`<div class="ir"><span class="ik">Nama</span><span class="iv gold">${br.name}</span></div><div class="ir"><span class="ik">Komisi</span><span class="iv">${br.commType==='per_lot'?'$'+br.commVal+'/lot RT':'$'+br.commVal+'/trade RT'}</span></div><div class="ir"><span class="ik">Spread</span><span class="iv">~${br.spread} pts</span></div><div class="ir"><span class="ik">Leverage</span><span class="iv">1:${br.leverage}</span></div>`;
+  G('ipd').innerHTML=`<div class="ir"><span class="ik">Pair</span><span class="iv gold">${pr.name}</span></div><div class="ir"><span class="ik">Contract size</span><span class="iv">${pr.cs.toLocaleString()}</span></div><div class="ir"><span class="ik">Pip size</span><span class="iv">${pr.pip}</span></div><div class="ir"><span class="ik">$/pip/lot</span><span class="iv green">$${pvl(pr).toFixed(2)}</span></div><div class="ir"><span class="ik">SL ideal</span><span class="iv">${pr.slMin}-${pr.slMax} pts</span></div>`;
+}
+
+function renderBrokerList(){
+  G('broker-list').innerHTML=DB.brokers.map(b=>`<div class="bi ${b.id===DB.activeBrokerId?'sel':''}" onclick="selBroker('${b.id}')"><div class="bid"></div><div class="bii"><div class="bin">${b.name}</div><div class="bis">${b.commType==='per_lot'?'$'+b.commVal+'/lot':'$'+b.commVal+'/trade'} &middot; spread ${b.spread}pts &middot; 1:${b.leverage}</div></div><div class="ba"><div class="ib" onclick="event.stopPropagation();editBroker('${b.id}')">&#9998;</div>${DB.brokers.length>1?`<div class="ib del" onclick="event.stopPropagation();delBroker('${b.id}')">&#10005;</div>`:''}</div></div>`).join('');
+}
+function renderPairList(){
+  G('pair-list').innerHTML=DB.pairs.map(p=>`<div class="bi ${p.id===DB.activePairId?'sel':''}" onclick="selPair('${p.id}')"><div class="bid"></div><div class="bii"><div class="bin">${p.name}</div><div class="bis">cs ${p.cs.toLocaleString()} &middot; pip ${p.pip} &middot; $${pvl(p).toFixed(2)}/pip/lot</div></div><div class="ba"><div class="ib" onclick="event.stopPropagation();editPair('${p.id}')">&#9998;</div>${DB.pairs.length>1?`<div class="ib del" onclick="event.stopPropagation();delPair('${p.id}')">&#10005;</div>`:''}</div></div>`).join('');
+}
+function renderChips(){G('pchips').innerHTML=DB.pairs.map(p=>`<div class="pair-chip ${p.id===DB.activePairId?'active':''}" onclick="selPair('${p.id}')">${p.name}</div>`).join('');}
+
+function selBroker(id){DB.activeBrokerId=id;saveDB();renderBrokerList();G('hbn').textContent=ab().name;calcAll();}
+function selPair(id){DB.activePairId=id;saveDB();renderPairList();renderChips();calcAll();}
+function delBroker(id){if(!confirm('Hapus broker ini?'))return;DB.brokers=DB.brokers.filter(b=>b.id!==id);if(DB.activeBrokerId===id)DB.activeBrokerId=DB.brokers[0]?.id||'';saveDB();renderBrokerList();calcAll();}
+function delPair(id){if(!confirm('Hapus pair ini?'))return;DB.pairs=DB.pairs.filter(p=>p.id!==id);if(DB.activePairId===id)DB.activePairId=DB.pairs[0]?.id||'';saveDB();renderPairList();renderChips();calcAll();}
+
+function openBrokerForm(){editBId=null;G('bft').textContent='Tambah Broker';G('bf-name').value='';G('bf-comm').value=7;G('bf-ctype').value='per_lot';G('bf-spread').value=15;G('bf-lev').value=100;G('bo').classList.add('show');}
+function editBroker(id){editBId=id;const b=DB.brokers.find(x=>x.id===id);if(!b)return;G('bft').textContent='Edit Broker';G('bf-name').value=b.name;G('bf-comm').value=b.commVal;G('bf-ctype').value=b.commType;G('bf-spread').value=b.spread;G('bf-lev').value=b.leverage;G('bo').classList.add('show');}
+function saveBroker(){const nm=G('bf-name').value.trim();if(!nm)return alert('Nama harus diisi');const obj={id:editBId||'b_'+Date.now(),name:nm,commVal:parseFloat(G('bf-comm').value)||0,commType:G('bf-ctype').value,spread:parseFloat(G('bf-spread').value)||0,leverage:parseInt(G('bf-lev').value)||100};if(editBId){const i=DB.brokers.findIndex(b=>b.id===editBId);if(i>=0)DB.brokers[i]=obj;}else{DB.brokers.push(obj);DB.activeBrokerId=obj.id;}saveDB();closeDrawer('bo');renderBrokerList();G('hbn').textContent=ab().name;calcAll();}
+
+function openPairForm(){editPId=null;G('pft').textContent='Tambah Pair';G('pf-name').value='';G('pf-unit').value='';G('pf-cs').value=100;G('pf-pip').value=0.01;G('pf-slmin').value=150;G('pf-slmax').value=300;G('po').classList.add('show');}
+function editPair(id){editPId=id;const p=DB.pairs.find(x=>x.id===id);if(!p)return;G('pft').textContent='Edit Pair';G('pf-name').value=p.name;G('pf-unit').value=p.unit;G('pf-cs').value=p.cs;G('pf-pip').value=p.pip;G('pf-slmin').value=p.slMin;G('pf-slmax').value=p.slMax;G('po').classList.add('show');}
+function savePair(){const nm=G('pf-name').value.trim().toUpperCase();if(!nm)return alert('Nama pair harus diisi');const obj={id:editPId||'p_'+Date.now(),name:nm,unit:G('pf-unit').value.trim()||nm.slice(0,3),cs:parseFloat(G('pf-cs').value)||100,pip:parseFloat(G('pf-pip').value)||0.0001,slMin:parseInt(G('pf-slmin').value)||150,slMax:parseInt(G('pf-slmax').value)||300};if(editPId){const i=DB.pairs.findIndex(p=>p.id===editPId);if(i>=0)DB.pairs[i]=obj;}else{DB.pairs.push(obj);DB.activePairId=obj.id;}saveDB();closeDrawer('po');renderPairList();renderChips();calcAll();}
+
+function exportData(){const d=JSON.stringify({brokers:DB.brokers,pairs:DB.pairs},null,2);const b=new Blob([d],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='goldsizer_config.json';a.click();URL.revokeObjectURL(u);}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(p.brokers)DB.brokers=[...DB.brokers,...p.brokers.filter(nb=>!DB.brokers.find(b=>b.id===nb.id))];if(p.pairs)DB.pairs=[...DB.pairs,...p.pairs.filter(np=>!DB.pairs.find(p=>p.id===np.id))];saveDB();renderBrokerList();renderPairList();renderChips();calcAll();alert('Import berhasil!');}catch(err){alert('File tidak valid');}};r.readAsText(f);e.target.value='';}
+
+function setMode(m){mode=m;['pts','usd','manual'].forEach(x=>{G('mode-'+x).classList.toggle('active',x===m);G('block-'+x).style.display=x===m?'block':'none';});calcAll();}
+function switchTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+t));}
+function closeDrawer(id){G(id).classList.remove('show');}
+
+loadDB();
+renderBrokerList();renderPairList();renderChips();
+G('hbn').textContent=ab().name;
+['modal','riskPct','entry','arah','sl-pts','sl-usd-val','sl-manual-val'].forEach(id=>{const el=G(id);if(el)el.addEventListener('input',calcAll);});
+G('riskSlider').addEventListener('input',function(){G('riskPct').value=this.value;calcAll();});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone)G('ib').style.display='block';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+calcAll();
+</script>
+</body>
+</html>
